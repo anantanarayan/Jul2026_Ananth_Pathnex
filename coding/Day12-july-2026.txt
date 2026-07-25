@@ -1,0 +1,110 @@
+#Day 11 - Database , Outputs , sidecars , Functions 
+
+## Ansible - Install MariaaDB
+
+---
+- name : Install MariaDB for pathnex 
+  hosts : all 
+  become : yes 
+
+  tasks :
+  -name : Install MariaDB 
+   yum : 
+    name : mariadb-server 
+    state : present
+
+   -name : Start Mariadb
+    service : 
+        name : mariadb
+        state : started 
+        enabled : yes 
+
+## Terraform - Output public IP (r5.2xlarge)
+
+resource "aws_instance" "PathnexServer" {
+    ami = "ami-0abbbcd"
+    instance_type = "r5.2xlaarge"
+
+    tags = {
+        Name = "Pathnex-Output-Ec2"
+    }
+}
+
+output "PathnexPublicIP" {
+    value = aws_instance.pathnexServer.public_ip
+}
+
+#kubernates - sidecar container 
+
+apiVersion :v1
+kind :pod 
+metadata :
+    name : pathnex-sidecar
+spec : 
+    containers :
+        - naame : main 
+          image :nginx
+        -name : sidecar 
+          image :busybox
+          command : ["sh" ,"-c", "echo Sidecar running ; sleep 3600"]
+
+#Shell Script - Function Example 
+#!/bin/bash 
+
+greet () {
+    echo "Welcome to pathnex Devops Training"
+}
+greet 
+
+#notification 
+You will learn how to sen email notifications on failure or success 
+
+pipeline {
+    agent any {
+        environment {
+            INSTITUTE_NAME = "pathnex"
+        }
+        stages {
+            stage('checkout') {
+                steps {
+                    giturl :'https:://github..git'
+                }
+            }
+            stage('Build'){
+                steps {
+                    sh 'mvn clean package'
+                }
+            }
+        }
+        post {
+            success {
+                mail to : 'team@pathnex.com',
+                    subject : "SUCCESS : Build #${env.Build_Number}";
+                    body : "Build completes successfully for $INSTITUTE_NAME"
+            }
+            failure {
+                mail to : 'team@pathnex.com',
+                subject : "FAILURE : Build #${env.BUILD_Number}",
+                body : "Build failed for $INSTITUTE_NAME"
+            }
+        }
+    }
+}
+
+##GITLAB CI - Notifications 
+
+You will learn how to notify via email after job completion 
+
+stages:
+    -build
+
+build :
+    stage : build
+    image : maven: 3.8.1-jdk-17
+    script :
+        -git clone ...
+        -cd sample-java-app
+        - mvn clean package 
+
+    after_script :
+    - echo "Sending notifications email to team@pathnex.com"
