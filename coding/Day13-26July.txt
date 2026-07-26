@@ -1,0 +1,117 @@
+# Day 15 - java , s3 bucket , cronjob , File Reader 
+
+## Ansible - Install Java and set Java_HOME
+
+---
+-  name :Install Java on Pathnex server 
+   hosts : all 
+   become : yes 
+
+   tasks :
+    - name : Install OpenJDK 
+      yum :
+        name : Java-11-openjdk
+        state : present 
+
+    - name : set JAVA_HOME
+    lineinfile:
+        path : /etc/profile 
+        line : 'expoert JAVA_HOME = /usr/lib/jvm/java-11-openjdk
+
+## Terraform - Create S# Bucket 
+
+provider "aws" {
+    region = "us-east-1"
+}
+resource "aws_s3_bucket" "PathnexBucket" {
+    bucket = "pathnex-devops-bucket"
+
+    tags = {
+        Name = "PathnexBucket"
+    }
+}
+
+##Kubernates - CronJob 
+
+apiVersion : batch/v1
+kind: CronJob
+metadata : 
+    name : pathnex-cron
+spec: 
+    schedule : "*/5 * * * *"
+    jobTemplate :
+      spec :
+        template :
+          spec:
+            containers:
+              - name : job 
+              image : busybox
+              command : ["sh","-c","echo Pathnex CronJob running"]
+            restartPolicy :OnFailure
+
+## Shell Script - Read File Line-by-line 
+
+#!/bin/bash 
+
+FILE = "/etc/passwd"
+
+while read line ; do 
+    echo "Line: $line"
+done < $FILE
+
+#Advanced Notifiications 
+
+#Jenkins Pipeline - Slack notifications 
+You will learn how to **send Slack notifications after build success or failure **.
+
+pipeline {
+    agent any {
+        environment {
+            INSTITUTE_NAME = "Pathnex"
+            SLACK_CHANNEL = "#devops"
+        }
+        stages {
+            stage('checkout') {
+                steps {
+                    git url : 'https//,.git'
+                }
+            }
+            stage('Build'){
+                steps {
+                    sh 'mvn clean package'
+                }
+            }
+        }
+        post {
+            success {
+                slackSend(channel : "$SLACK_CHANNEL" , message : "SUCCESS: $INSTITUTE_NAME Build #${env.BUILD_NUMBER}")
+
+            }
+            failure {
+                slackSend(channel : "$SLACK_CHANNEL ", message : "Failure : $INSTITUTE_NAME build #${env.BUILD_NUMBER}")
+            }
+            }
+        }
+    }
+}
+
+#GITLAB CI - SLACK NOTIFICATIONS 
+
+You will learn how to **notify slack in GITLab CI **
+
+stages :
+    -build 
+
+variables :
+    INSTITUTE_NAME = "Pathnex"
+    SLACK_WEBHOOK: "https:// ...  '"
+
+build :
+    stage : build 
+    image : maven : 3.8.1-jdk-17 
+    script :
+        - git clone https.// ...git
+        - cd sample-java-app
+        - mvn clean package 
+        - curl -X POST -H 'content type: appliaction/json'  --data '{"text" :Build success for Pathnex"}"  $SLACK_WEBHOOK
+
