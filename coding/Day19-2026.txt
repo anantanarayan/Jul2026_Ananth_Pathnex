@@ -1,0 +1,102 @@
+## Ansible - Deploy App using Git 
+
+---
+- name : Deploy app from git 
+  hosts : all 
+  become : yes
+
+  tasks :
+    - name : Install git
+      yum : 
+        name : git
+        state : present
+
+    - name : clone repository 
+      git : 
+         repo : "http://github..."
+         dest : "opt/pathnex-app"
+
+
+## Terraform - RDS skeleon (MySQL)
+
+esource "aws_db_instance" "PathnexRDS" {
+    allocated_storage = 20 
+    engine            = "mysql"
+    instance_class    = "db.t3.micro"
+    username          = "admin"
+    password          = "Pathnexq23"
+    skip_final_snapshot = true
+}
+
+## Kubernates - Deployment Rolling Update( Detailed)
+
+aoiVersion : app/v1
+kind: Deployment
+metadata: 
+    name : Pathnex-rollout
+spec:
+    replicas : 3 
+    strategy : 
+        type : RollingUpdate
+        rollingUpdate:
+          maxSurge: 2
+          maxUnavailable : 1
+    selector:
+      matchLabels:
+        app: rollout
+    template:
+        maetadata: 
+          labela :
+            app: rollout
+        spec: 
+          containers:
+            - name : app
+              image : nginx
+
+## Shell Script - Check Internet Connectivity 
+
+#!/bin/bash
+
+ping -c 2 google.com&> /dev/null
+
+if [$? -eq 0 ] ; then 
+    then "Internet is available"
+else
+    echo "No internet connection"
+fi 
+
+#approvals
+
+##Jenkins Pipeline - Manual Approval 
+You will learn how to ** ause pipeline until manul approval"
+
+pipeline {
+    agent any {
+        environment {
+            INSTITUTE_NAME = "Pathnex"
+        }
+        stages {
+            stage('Deploy'){
+                steps{
+                    input message : "Approve deployment for $INSTTITE_NAME?"
+                    sh 'echo "Deployment approved and executed!"'
+
+                }
+            }
+        }
+    }
+}
+     
+#Gitlab CI - Manual approval job
+
+stages :
+    -deploy
+variables:
+    Institute_name : "Pathnex"
+
+deploy:
+    stage : deploy
+    image : alpine:latest
+    script : 
+        -echo "Ready to deploy $INSTISTUE_NAME"
+    when: manual
